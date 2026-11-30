@@ -1,0 +1,15 @@
+# @lingda-ai/dsh-plugin-hublink —— 灵港采集端
+#
+# 一个 insert 行即可挂载。插件会把用量写进本地 outbox 并批量投递到 hub；
+# 没有纳管（缺凭证）时只记录、不发送，不影响宿主启动。
+#
+# 配置写在 ~/.dsh/settings.json：
+#   {
+#     "hublink": {
+#       "hubUrl": "http://10.0.0.8:3000/extension/agentops/api/openapi",
+#       "machineId": "build-01-a1b2c3"
+#     }
+#   }
+- insert:
+    - id: lingda-hublink
+      name: '@lingda-ai/dsh-plugin-hublink'

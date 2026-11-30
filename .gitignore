@@ -1,0 +1,4 @@
+@deepseek-ai/*
+node_modules/
+*.tgz
+test/tmp*/

@@ -1,0 +1,106 @@
+# @lingda-ai/dsh-plugin-hublink
+
+灵港（LingPort）采集端：把本机 DeepSeek Harness 的用量上报到 hub。零运行时依赖。
+
+## 它做什么
+
+三件事，且只有三件：
+
+1. **采**：挂载官方 `ctx.sessionTelemetry` 后端（`sharing: "full"`），每条 canonical 事件变一条记录；没有该 seam 的宿主降级为读 `ledger` 的会话级快照。
+2. **存**：append-only outbox（`~/.dsh/telemetry/hublink-outbox.jsonl`），断电不丢，坏行跳过不拖死队列。
+3. **送**：批量（≤200 条 / ≤1MB）、幂等（`eventId` 写盘时固定，重发不变）、失败分类（401 不重试不丢数、413 拆批、400 丢批记账、429 按 Retry-After 退避）。
+
+**它刻意不做**：面板、图表、额度拦截。拦截必须在 LLM 网关，插件侧拦不住；面板由 hub 控制台做，重复做只会出现"两个金额"。
+
+## 三条红线
+
+| 红线 | 实现 |
+| --- | --- |
+| 不传对话内容 | 白名单投影，只输出 model / tokens / cost / tool / configVersion / plugin；消息类事件直接不采 |
+| 金额未知不写 0 | 拿不到金额就不写 `cost` 字段；写 0 会被 hub 算成"已知 0 元"，比缺数据更坏 |
+| 密钥不进备份 | 只落 `~/.dsh/credentials/hublink.json`，目录 0700 / 文件 0600；与 spool 同目录直接拒绝启动 |
+
+## 安装
+
+```bash
+# 与空港套件其它插件同一方式
+dsh plugin add @lingda-ai/dsh-plugin-hublink
+```
+
+或离线安装（无网络环境）：
+
+```bash
+pnpm add @lingda-ai/dsh-plugin-hublink --offline
+```
+
+## 纳管（一次性）
+
+在 hub 控制台「机器」页签发令牌（10 分钟、单次、绑指纹），然后：
+
+```bash
+hublink enroll --hub http://10.0.0.8:3000/extension/agentops/api/openapi --token lda_enr_xxx
+```
+
+成功后会写入凭证文件并打印 `machineId` / `keyId`。**密钥明文只出现这一次**，hub 侧只存哈希。
+
+## 配置（`~/.dsh/settings.json`）
+
+```json
+{
+  "hublink": {
+    "hubUrl": "http://10.0.0.8:3000/extension/agentops/api/openapi",
+    "machineId": "build-01-a1b2c3",
+    "flushIntervalSeconds": 60,
+    "policyIntervalSeconds": 300,
+    "batchSize": 100
+  }
+}
+```
+
+`hubUrl` 填到 `.../api/openapi` 为止，插件自己拼 `/ingest`、`/policy`、`/enroll`。
+
+## CLI
+
+```bash
+hublink status   # 机器、密钥指纹、待发条数、策略版本
+hublink flush    # 立即投一批（键盘前的排障手段）
+hublink doctor   # 五项自检：配置 / 凭证权限 / 已纳管 / spool 可写 / hub 可达
+hublink logout   # 只删本地凭证，hub 侧记录需在控制台吊销
+```
+
+## 故障处理对照
+
+| 现象 | 含义 | 处置 |
+| --- | --- | --- |
+| `401 invalid_key` | 密钥被吊销或无效 | 数据留在 outbox；控制台重新签发令牌 → `enroll` → 继续投，不丢 |
+| `413 batch_too_large` | 批次超限 | 自动拆半重投（本地也会按字节预切） |
+| `400 unsupported_schema` | 版本不匹配 | 升级插件或 hub，不要改 body 硬凑 |
+| `429` | 上报过频（服务端 60 req/min） | 按 `Retry-After` 退避，不并发堆请求 |
+| `pending` 持续增长 | hub 不可达 | 正常：本地继续攒，恢复后一次补齐；超过 7 天看 `doctor` |
+
+## 与 hub 的契约
+
+- `POST {hubUrl}/ingest` — `X-API-Key`，202 返回 `{accepted, duplicated, rejected}`
+- `GET {hubUrl}/policy` — `If-None-Match`，304 复用缓存
+- `POST {hubUrl}/enroll` — 一次性令牌换密钥，201 返回 `{machineId, key, keyId}`
+
+幂等键在服务端是 `(tenant, machine, session, step_seq)`；客户端只保证同一批重发时 `eventId` 不变。
+
+## 已知边界（0.1.0）
+
+- `sessionTelemetry` 的注册方法名在宿主上是 `register` / `addBackend` / `use` 三者之一，插件三个都试；当前版本是按源码推断，**未在真机 DSH 0.1.7-rc.2 上验证**。降级路径（ledger）已验证。
+- 官方 seam 默认是"完整事件镜像"（assistant/message 带全文），所以脱敏规则是前置条件而非可选项；没有规则时本插件不启动采集。
+- 未接网关熔断：`executor=gateway` 时插件仍只提示，真正阻断在 LLM 网关（P1）。
+
+## 本地自测
+
+```bash
+pnpm test                      # 37 项：脱敏/outbox/批规划/单位/e2e
+node scripts/mock-hub.mjs      # 起一个行为一致的 mock hub，打印一次性令牌
+```
+
+e2e 用真 HTTP + 真文件跑完整链路：纳管 → 采集 → 投递 → 重投（全 duplicated）→ 策略 304 → 吊销 401 不丢数 → 重新纳管续投。
+
+## 许可
+
+Apache-2.0。灵搭（LingDa）自有产品，署名与收款主体为灵搭。
