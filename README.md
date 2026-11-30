@@ -59,6 +59,13 @@ hublink enroll --hub http://10.0.0.8:3000/extension/agentops/api/openapi --token
 
 `hubUrl` 填到 `.../api/openapi` 为止，插件自己拼 `/ingest`、`/policy`、`/enroll`。
 
+生产环境两种写法：
+
+- SaaS：`https://api.lingport.lingda-ai.com/extension/agentops/api/openapi`
+- 私有化：`https://hub.<客户内网域名>/extension/agentops/api/openapi`（无反代时 `http://10.0.0.8:3000/extension/agentops/api/openapi`）
+
+`hubUrl` 缺失或非法时插件拒绝启动（宁可起不来，也不要半套配置静默跑，导致 spool 无限增长）。
+
 ## CLI
 
 ```bash
