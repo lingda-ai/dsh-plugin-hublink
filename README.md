@@ -42,7 +42,7 @@ pnpm add @lingda-ai/dsh-plugin-hublink --offline
 在 hub 控制台「机器」页签发令牌（10 分钟、单次、绑指纹），然后：
 
 ```bash
-hublink enroll --hub http://10.0.0.8:3000/extension/agentops/api/openapi --token lda_enr_xxx
+hublink enroll --hub http://10.0.0.8:3000/agentops/api/openapi --token lda_enr_xxx
 ```
 
 成功后会写入凭证文件并打印 `machineId` / `keyId`。**密钥明文只出现这一次**，hub 侧只存哈希。
@@ -52,7 +52,7 @@ hublink enroll --hub http://10.0.0.8:3000/extension/agentops/api/openapi --token
 ```json
 {
   "hublink": {
-    "hubUrl": "http://10.0.0.8:3000/extension/agentops/api/openapi",
+    "hubUrl": "http://10.0.0.8:3000/agentops/api/openapi",
     "machineId": "build-01-a1b2c3",
     "flushIntervalSeconds": 60,
     "policyIntervalSeconds": 300,
@@ -63,10 +63,12 @@ hublink enroll --hub http://10.0.0.8:3000/extension/agentops/api/openapi --token
 
 `hubUrl` 填到 `.../api/openapi` 为止，插件自己拼 `/ingest`、`/policy`、`/enroll`。
 
+路径以 hub 实际挂载为准：平台把扩展控制器挂在 `/<identifier>/api/<path>`，agentops 就是 `/agentops/api/openapi`。如果前面有网关或反代统一加了 `/extension` 前缀，再写成 `/extension/agentops/api/openapi`；填错的表现是 `404` 或拿到一段 HTML（SPA fallback）。
+
 生产环境两种写法：
 
-- SaaS：`https://api.lingport.lingda-ai.com/extension/agentops/api/openapi`
-- 私有化：`https://hub.<客户内网域名>/extension/agentops/api/openapi`（无反代时 `http://10.0.0.8:3000/extension/agentops/api/openapi`）
+- SaaS：`https://api.lingport.lingda-ai.com/agentops/api/openapi`
+- 私有化：`https://hub.<客户内网域名>/agentops/api/openapi`（无反代时 `http://10.0.0.8:3000/agentops/api/openapi`）
 
 `hubUrl` 缺失或非法时插件拒绝启动（宁可起不来，也不要半套配置静默跑，导致 spool 无限增长）。
 
