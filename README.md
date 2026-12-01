@@ -93,6 +93,8 @@ hublink logout   # 只删本地凭证，hub 侧记录需在控制台吊销
 
 ## 与 hub 的契约
 
+> 0.1.3 起兼容平台的统一响应包装：hub 可能返回 `{ code, message, data }`，客户端取 `data` 优先，扁平响应照旧可用；`enroll` 同时接受 200 与 201。
+
 - `POST {hubUrl}/ingest` — `X-API-Key`，202 返回 `{accepted, duplicated, rejected}`
 - `GET {hubUrl}/policy` — `If-None-Match`，304 复用缓存
 - `POST {hubUrl}/enroll` — 一次性令牌换密钥，201 返回 `{machineId, key, keyId}`

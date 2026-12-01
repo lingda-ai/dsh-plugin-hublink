@@ -99,17 +99,18 @@ async function cmdEnroll(args) {
         os: platform(),
         arch: arch(),
     })
-    if (result.status !== 201 || !result.json?.key) {
+    const payload = result.json?.data ?? result.json
+    if ((result.status !== 201 && result.status !== 200) || !payload?.key) {
         console.error(`纳管失败：HTTP ${result.status} ${result.json?.message ?? result.json?.code ?? ""}`)
         process.exit(1)
     }
 
     saveCredentials(config.credentialsPath, {
         hubUrl: config.hubUrl,
-        tenantId: result.json.tenantId ?? config.tenantId ?? null,
+        tenantId: payload.tenantId ?? config.tenantId ?? null,
         machineId,
-        keyId: result.json.keyId,
-        key: result.json.key,
+        keyId: payload.keyId,
+        key: payload.key,
     })
 
     console.log("纳管成功。")
