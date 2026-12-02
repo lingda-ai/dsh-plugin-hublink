@@ -28,8 +28,10 @@
 
 ```bash
 # 与空港套件其它插件同一方式
-dsh plugin add @lingda-ai/dsh-plugin-hublink
+dsh plugin --profile web add @lingda-ai/dsh-plugin-hublink
 ```
+
+插件入口导出 `apply(ctx)`；装好之后在 DSH 的插件中心就能看到它的面板，卸载不影响宿主里其它插件。
 
 或离线安装（无网络环境）：
 
