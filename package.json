@@ -1,74 +1,74 @@
 {
-    "name": "@lingda-ai/dsh-plugin-hublink",
-    "version": "0.1.3",
-    "license": "Apache-2.0",
-    "type": "module",
-    "description": "DSH 插件：把本机用量上报到灵港（LingPort）hub。outbox + 批量 + 幂等键，凭证只落 0600 文件，脱敏规则强制生效，拉策略走 ETag。零运行时依赖。",
-    "keywords": [
-        "dsh",
-        "dsh-plugin",
-        "deepseek-harness",
-        "telemetry",
-        "finops",
-        "usage-reporting",
-        "lingport"
-    ],
-    "author": "LingDaAi",
-    "homepage": "https://gitee.com/linzhengtong/dsh-plugin-hublink#readme",
-    "repository": {
-        "type": "git",
-        "url": "git+https://github.com/lingda-ai/dsh-plugin-hublink.git"
+  "name": "@lingda-ai/dsh-plugin-hublink",
+  "version": "0.1.4",
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "DSH 插件：把本机用量上报到灵港（LingPort）hub。outbox + 批量 + 幂等键，凭证只落 0600 文件，脱敏规则强制生效，拉策略走 ETag。零运行时依赖。",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "telemetry",
+    "finops",
+    "usage-reporting",
+    "lingport"
+  ],
+  "author": "LingDaAi",
+  "homepage": "https://gitee.com/linzhengtong/dsh-plugin-hublink#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lingda-ai/dsh-plugin-hublink.git"
+  },
+  "bugs": {
+    "url": "https://gitee.com/linzhengtong/dsh-plugin-hublink/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./config": "./lib/config.js",
+    "./outbox": "./lib/outbox.js",
+    "./redact": "./lib/redact.js",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "hublink": "./bin/hublink.js"
+  },
+  "files": [
+    "lib",
+    "bin",
+    "cordis.patch.yml",
+    "README.md",
+    "docs/*.md"
+  ],
+  "engines": {
+    "node": ">=22.6"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
     },
-    "bugs": {
-        "url": "https://gitee.com/linzhengtong/dsh-plugin-hublink/issues"
-    },
-    "publishConfig": {
-        "access": "public"
-    },
-    "main": "./lib/index.js",
-    "exports": {
-        ".": "./lib/index.js",
-        "./config": "./lib/config.js",
-        "./outbox": "./lib/outbox.js",
-        "./redact": "./lib/redact.js",
-        "./package.json": "./package.json"
-    },
-    "bin": {
-        "hublink": "./bin/hublink.js"
-    },
-    "files": [
-        "lib",
-        "bin",
-        "cordis.patch.yml",
-        "README.md",
-        "docs/*.md"
-    ],
-    "engines": {
-        "node": ">=22.6"
-    },
-    "dsh": {
-        "bundle": {
-            "patch": "./cordis.patch.yml"
-        },
-        "catalog": {
-            "category": "other",
-            "summary": {
-                "en": "Reports local DSH usage to a LingPort hub: append-only outbox, batched idempotent ingest, machine key in a 0600 credentials file, allowlist redaction enforced before anything leaves the machine, and policy pulled with ETag. No runtime dependencies.",
-                "zh": "把本机用量上报到灵港 hub：outbox 追加写 + 批量幂等投递，机器密钥只落 0600 凭证文件，脱敏白名单先于出机器生效，策略拉取走 ETag。零运行时依赖。"
-            },
-            "capabilities": [
-                "session",
-                "fs",
-                "network"
-            ]
-        }
-    },
-    "scripts": {
-        "test": "node --test test/*.test.mjs",
-        "e2e": "node --test test/e2e.test.mjs",
-        "prepublishOnly": "node --test test/*.test.mjs"
-    },
-    "peerDependencies": {
-        "@deepseek-ai/cordis": "*"
+    "catalog": {
+      "category": "other",
+      "summary": {
+        "en": "Reports local DSH usage to a LingPort hub: append-only outbox, idempotent batch ingest, machine key in a 0600 file, allowlist redaction before anything leaves the machine. No runtime deps.",
+        "zh": "把本机用量上报到灵港 hub：outbox 追加写 + 批量幂等投递，机器密钥只落 0600 凭证文件，脱敏白名单先于出机器生效，策略拉取走 ETag。零运行时依赖。"
+      },
+      "capabilities": [
+        "session",
+        "fs",
+        "network"
+      ]
     }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "e2e": "node --test test/e2e.test.mjs",
+    "prepublishOnly": "node --test test/*.test.mjs"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "*"
+  }
 }
