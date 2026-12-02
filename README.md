@@ -23,6 +23,7 @@
 | 不传对话内容 | 白名单投影，只输出 model / tokens / cost / tool / configVersion / plugin；消息类事件直接不采 |
 | 金额未知不写 0 | 拿不到金额就不写 `cost` 字段；写 0 会被 hub 算成"已知 0 元"，比缺数据更坏 |
 | 密钥不进备份 | 只落 `~/.dsh/credentials/hublink.json`，目录 0700 / 文件 0600；与 spool 同目录直接拒绝启动 |
+| 不存 IP | 区域只由时区与语言推出（`cn` / `greater-china` / `overseas-zh` / `overseas`），走 HTTP 头，不落库明文网络地址 |
 
 ## 安装
 
@@ -49,6 +50,23 @@ hublink enroll --hub http://10.0.0.8:3000/agentops/api/openapi --token lda_enr_x
 
 成功后会写入凭证文件并打印 `machineId` / `keyId`。**密钥明文只出现这一次**，hub 侧只存哈希。
 
+## 区域标签（0.2.0）
+
+上报里多一个 `region`，用来回答"这批安装在国内还是国外"。**它由时区与语言推出来，不采 IP**：存 IP 就落入个人信息范围，企业过审批时第一个被问的就是这条，而云主机、VPN 又让 IP 归属地本身不准。
+
+四档口径：
+
+| 值 | 判定 | 用途 |
+| --- | --- | --- |
+| `cn` | 大陆时区，或 UTC+8 且语言为中文 | 人民币定价、国内文档 |
+| `greater-china` | 港/澳/台时区，或 UTC+8 但语言不是中文 | 单列，支付渠道与大陆不同 |
+| `overseas-zh` | UTC+8 之外的中文用户 | 海外华人，按中文服务 |
+| `overseas` | 其余 | 英文文档与外币定价 |
+
+标签走 `X-Hublink-Region` / `X-Hublink-Lang` / `X-Hublink-Tz` 三个请求头，不进事件体——事件体是严格白名单，多一个键就会整条被拒，而服务端对不认识的请求头是忽略。
+
+关掉：配置里把 `collect.region` 设为 `false`，插件不再发这三个头，其余上报不变。
+
 ## 配置（`~/.dsh/settings.json`）
 
 ```json
@@ -58,7 +76,8 @@ hublink enroll --hub http://10.0.0.8:3000/agentops/api/openapi --token lda_enr_x
     "machineId": "build-01-a1b2c3",
     "flushIntervalSeconds": 60,
     "policyIntervalSeconds": 300,
-    "batchSize": 100
+    "batchSize": 100,
+    "collect": { "region": true }
   }
 }
 ```
@@ -103,7 +122,7 @@ hublink logout   # 只删本地凭证，hub 侧记录需在控制台吊销
 
 幂等键在服务端是 `(tenant, machine, session, step_seq)`；客户端只保证同一批重发时 `eventId` 不变。
 
-## 已知边界（0.1.0）
+## 已知边界
 
 - `sessionTelemetry` 的注册方法名在宿主上是 `register` / `addBackend` / `use` 三者之一，插件三个都试；当前版本是按源码推断，**未在真机 DSH 0.1.7-rc.2 上验证**。降级路径（ledger）已验证。
 - 官方 seam 默认是"完整事件镜像"（assistant/message 带全文），所以脱敏规则是前置条件而非可选项；没有规则时本插件不启动采集。
