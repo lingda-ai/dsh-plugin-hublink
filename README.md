@@ -4,7 +4,7 @@
 > This project authorizes DSH Plugin (https://dsh-plugin.org/) to list this repository and display its plugin information.
 > 分类 / Category：集成与连接（`integration`）
 
-灵港（LingPort）采集端：把本机 DeepSeek Harness 的用量上报到 hub。零运行时依赖。
+**采集中继**（隶属灵港 LingPort）：把本机 DeepSeek Harness 的用量、策略与权限门判定上报到 Hub，并把 Hub 规则下发到本地。零运行时依赖。
 
 ## 它做什么
 

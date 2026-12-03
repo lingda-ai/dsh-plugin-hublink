@@ -1,6 +1,6 @@
 {
   "name": "@lingda-ai/dsh-plugin-hublink",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "license": "Apache-2.0",
   "type": "module",
   "description": "DSH 插件：把本机用量上报到灵港（LingPort）hub。outbox + 批量 + 幂等键，凭证只落 0600 文件，脱敏规则强制生效，拉策略走 ETag。零运行时依赖。",
@@ -11,7 +11,11 @@
     "telemetry",
     "finops",
     "usage-reporting",
-    "lingport"
+    "lingport",
+    "usage",
+    "policy",
+    "permission-gate",
+    "hub"
   ],
   "author": "LingDaAi",
   "homepage": "https://github.com/lingda-ai/dsh-plugin-hublink#readme",
@@ -53,8 +57,8 @@
     "catalog": {
       "category": "integration",
       "summary": {
-        "en": "Reports local DSH usage to a LingPort hub: append-only outbox, idempotent batch ingest, machine key in a 0600 file, allowlist redaction before anything leaves the machine. No runtime deps.",
-        "zh": "把本机用量上报到灵港 hub：outbox 追加写 + 批量幂等投递，机器密钥只落 0600 凭证文件，脱敏白名单先于出机器生效，策略拉取走 ETag。零运行时依赖。"
+        "en": "Telemetry relay (HubLink): ship local DSH usage, policy and permission-gate verdicts to Hub, and apply Hub-issued gate rules locally. Zero runtime deps.",
+        "zh": "采集中继（HubLink）：把本机 DSH 用量、策略与权限门判定上报到 Hub，并把 Hub 下发的规则写到本地 perm-gate。零运行时依赖。"
       },
       "capabilities": [
         "session",
