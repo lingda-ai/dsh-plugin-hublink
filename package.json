@@ -1,6 +1,6 @@
 {
   "name": "@lingda-ai/dsh-plugin-hublink",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "license": "Apache-2.0",
   "type": "module",
   "description": "DSH 插件：把本机用量上报到灵港（LingPort）hub。outbox + 批量 + 幂等键，凭证只落 0600 文件，脱敏规则强制生效，拉策略走 ETag。零运行时依赖。",
@@ -61,6 +61,12 @@
         "fs",
         "network"
       ]
+    },
+    "compatibility": {
+      "dsh": ">=0.2.2-rc.5 <0.3.0-0",
+      "dshReleases": {
+        "0.2.2-rc.5": "compatible"
+      }
     }
   },
   "scripts": {
