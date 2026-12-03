@@ -17,7 +17,8 @@ import { checkPermissions, deleteCredentials, loadCredentials, maskCredentials, 
 import { flushOnce } from "../lib/flush.js"
 import { createClient } from "../lib/http.js"
 import { createOutbox } from "../lib/outbox.js"
-import { readCache } from "../lib/policy.js"
+import { extractGateRules, readOffset, shipGateEvents, writeGateRules } from "../lib/gate.js"
+import { readCache, refreshPolicy } from "../lib/policy.js"
 
 const USAGE = `hublink 0.1.1 — 灵港（LingPort）采集端
 
@@ -25,6 +26,9 @@ const USAGE = `hublink 0.1.1 — 灵港（LingPort）采集端
   hublink status [--config <path>]
   hublink flush  [--config <path>] [--verbose]
   hublink doctor [--config <path>]
+  hublink gate sync   [--config <path>]      # 拉策略里的 perm-gate 规则并写入 rulesFile
+  hublink gate watch  [--config <path>] [--once] [--interval 60]   # 归集 events.jsonl 到 hub
+  hublink gate status [--config <path>]      # 规则/offset/近 7 天判定分布
 
 配置文件：默认 ~/.dsh/settings.json 里的 "hublink" 段；也可 --config 直接指一个 JSON。
 `
@@ -170,6 +174,75 @@ async function cmdFlush(args) {
     }
 }
 
+async function cmdGate(args) {
+    const sub = args[0]
+    const rest = args.slice(1)
+    if (!["sync", "watch", "status"].includes(sub)) {
+        console.error("用法：hublink gate sync|watch|status [--config <path>]")
+        process.exit(2)
+    }
+    const { values } = parseArgs({
+        args: rest,
+        options: { config: { type: "string" }, once: { type: "boolean" }, interval: { type: "string" }, json: { type: "boolean" } },
+        allowPositionals: true,
+    })
+    const config = requireConfig(values.config)
+    const credentials = loadCredentials(config.credentialsPath)
+    if (!credentials) {
+        console.error("未纳管，无法联动。先跑 hublink enroll")
+        process.exit(1)
+    }
+    const client = createClient({ hubUrl: config.hubUrl, key: credentials.key, timeoutMs: config.requestTimeoutMs })
+    const gate = config.gate
+
+    if (sub === "sync") {
+        const result = await refreshPolicy({ client, cachePath: config.policyCachePath, geo: config.geo })
+        const rules = extractGateRules(result.policy)
+        if (!rules) {
+            console.log(result.policy ? "当前策略不含 gate.rules，未改动本地规则文件。" : "尚未拉到策略（hub 不可达或机器未发布策略）。")
+            return
+        }
+        const written = writeGateRules(expandHome(gate.rulesPath, homedir()), rules)
+        console.log(`规则已${written.written ? "写入" : "保持"}：${gate.rulesPath}（sha ${written.sha}）`)
+        if (written.backup) console.log(`  旧文件已备份：${written.backup}`)
+        return
+    }
+
+    if (sub === "watch") {
+        const once = Boolean(values.once)
+        const interval = Math.max(10, Number(values.interval ?? 60))
+        const tick = async () => {
+            const result = await shipGateEvents({ client, config })
+            if (values.json || once) console.log(JSON.stringify(result))
+            else console.log(`归集 ${result.sent} 条：新增 ${result.accepted}、重复 ${result.duplicated}、跳过 ${result.skipped}`)
+            return result
+        }
+        if (once) return tick()
+        await tick()
+        setInterval(() => { tick().catch((error) => console.error(String(error?.message ?? error))) }, interval * 1000)
+        return
+    }
+
+    const cache = readCache(config.policyCachePath)
+    const offset = readOffset(expandHome(gate.offsetPath, homedir()))
+    const summary = await client.gateSummary(7)
+    const body = summary.json?.data ?? summary.json
+    const report = {
+        policy: cache ? { version: cache.policy?.version, etag: cache.etag, hasGateRules: Boolean(extractGateRules(cache.policy)) } : null,
+        rulesPath: gate.rulesPath,
+        offset,
+        summary: body,
+    }
+    if (values.json) {
+        console.log(JSON.stringify(report, null, 2))
+        return
+    }
+    console.log(`规则文件   : ${gate.rulesPath}`)
+    console.log(`策略       : ${report.policy ? `v${report.policy.version}（gate ${report.policy.hasGateRules ? "有" : "无"}）` : "尚未拉取"}`)
+    console.log(`offset     : ${offset} 字节`)
+    console.log(`近 7 天    : ${JSON.stringify(body?.decisions ?? [])}`)
+}
+
 async function cmdDoctor(args) {
     const { values } = parseArgs({ args, options: { config: { type: "string" } } })
     const checks = []
@@ -218,7 +291,7 @@ function printChecks(checks) {
 }
 
 const [, , command, ...rest] = process.argv
-const commands = { enroll: cmdEnroll, status: cmdStatus, flush: cmdFlush, doctor: cmdDoctor, "logout": cmdLogout }
+const commands = { enroll: cmdEnroll, status: cmdStatus, flush: cmdFlush, doctor: cmdDoctor, gate: cmdGate, "logout": cmdLogout }
 
 async function cmdLogout(args) {
     const { values } = parseArgs({ args, options: { config: { type: "string" } } })
