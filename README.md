@@ -93,6 +93,20 @@ hublink enroll --hub http://10.0.0.8:3000/agentops/api/openapi --token lda_enr_x
 
 `hubUrl` 缺失或非法时插件拒绝启动（宁可起不来，也不要半套配置静默跑，导致 spool 无限增长）。
 
+## 权限门联动（0.2.2）
+
+hublink 不做第二套拦截，只接 `dsh-perm-gate` 的两端：规则从 hub 策略的 `gate.rules` 写进 perm-gate 的 `rulesFile`，判定从它自己的 `events.jsonl` 按字节增量归集回 hub，在 hub 能查到"谁拦了什么"。
+
+```
+hublink gate sync   # 拉策略 → 写 ~/.dsh/perm-gate/rules.yml（内容变了才写，旧文件备份 .bak-<时间>）
+hublink gate watch  # 增量上报 events.jsonl（默认每 60s，--once 只跑一轮）
+hublink gate status # 规则是否存在 / offset / 近 7 天 auto|ask|deny 分布
+```
+
+- 上报失败**不推进 offset**，宁可重发也不丢审计；hub 按 `eventId`（行内容 sha256）幂等。
+- 只读 perm-gate 自己写的事件，不 hook 它的判定逻辑；`enabled: false` 可整段关掉。
+- 半行 JSON 留在文件里等下一轮，不会把写了一半的事件发出去。
+
 ## CLI
 
 ```bash
