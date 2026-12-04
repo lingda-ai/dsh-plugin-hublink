@@ -24,6 +24,10 @@ test("配置：hubUrl 去尾斜杠，路径展开 ~", () => {
     assert.equal(result.ok, true)
     assert.equal(result.config.hubUrl, "http://10.0.0.8:3000/extension/agentops/api/openapi")
     assert.equal(result.config.credentialsPath, "/h/.dsh/credentials/hublink.json")
+    // gate watch/status 直接 open 这三个路径，必须在这里就展开 ~
+    assert.equal(result.config.gate.eventsPath, "/h/.dsh/perm-gate/events.jsonl")
+    assert.equal(result.config.gate.rulesPath, "/h/.dsh/perm-gate/rules.yml")
+    assert.equal(result.config.gate.offsetPath, "/h/.dsh/telemetry/hublink-gate-offset.json")
 })
 
 test("配置：凭证与 spool 同目录时拒绝启动（防被备份带走）", () => {
