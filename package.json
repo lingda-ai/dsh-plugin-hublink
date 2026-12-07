@@ -1,9 +1,9 @@
 {
   "name": "@lingda-ai/dsh-plugin-hublink",
-  "version": "0.2.4",
+  "version": "0.3.2",
   "license": "Apache-2.0",
   "type": "module",
-  "description": "DSH 插件：把本机用量上报到灵港（LingPort）hub。outbox + 批量 + 幂等键，凭证只落 0600 文件，脱敏规则强制生效，拉策略走 ETag。零运行时依赖。",
+  "description": "DSH 插件：把本机用量上报到灵港（LingPort）hub，并在模型调用前执行 hub 下发的预算护栏（到线降级、超限硬拦）。outbox + 批量 + 幂等键，凭证只落 0600 文件，脱敏规则强制生效，拉策略走 ETag。零运行时依赖。",
   "keywords": [
     "dsh",
     "dsh-plugin",
@@ -15,7 +15,10 @@
     "usage",
     "policy",
     "permission-gate",
-    "hub"
+    "hub",
+    "token-guard",
+    "cost-guard",
+    "model-routing"
   ],
   "author": "LingDaAi",
   "homepage": "https://github.com/lingda-ai/dsh-plugin-hublink#readme",

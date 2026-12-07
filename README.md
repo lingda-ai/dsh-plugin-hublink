@@ -93,6 +93,36 @@ hublink enroll --hub http://10.0.0.8:3000/agentops/api/openapi --token lda_enr_x
 
 `hubUrl` 缺失或非法时插件拒绝启动（宁可起不来，也不要半套配置静默跑，导致 spool 无限增长）。
 
+## 成本护栏（0.3.0）：装上就省
+
+插件现在不只上报，还会在**每次模型调用前**向 hub 问一次路由（`POST /route`）：
+
+- 预算正常：按原模型调用；
+- 到达告警线或超限：把本次调用的模型换成 hub 下发的降级目标（如 `deepseek-flash` → `deepseek-v4-mini`）；
+- 超限且策略为硬拦：hub 返回 402，插件抛错终止本次调用（`blockOnExhausted: false` 可改为只记录）；
+- hub 连不上、超时、返回异常：**按原模型放行**，绝不因为护栏故障打断会话。
+
+实现挂在 `agent/pre-step`（prepend）：DSH 在 pre-step 之前就固定了本次模型，所以必须在这个钩子里改 `modelSelection` 并落一条 `model/selection`，本次请求和后续轮次都用降级模型。改 `agent/request` 已经太晚，宿主会直接报 “proposed … after step preparation fixed”。
+
+```json
+{
+  "hublink": {
+    "guard": {
+      "enabled": true,
+      "blockOnExhausted": true,
+      "prices": {
+        "deepseek-v4": { "input": 3, "output": 6 },
+        "deepseek-v4-mini": { "input": 1, "output": 2 }
+      }
+    }
+  }
+}
+```
+
+`prices` 单位是「元 / 百万 tokens」，只用于把**原模型应付金额**算出来附在事件上（`routing.baselineAmount`），hub 用「原模型应付 − 实付」核算实测节省；它不是计费价表，改价不影响账单。价表不认识的模型不会编造金额，事件照常上报，只是不算节省。
+
+决策缓存 15 秒，成功降级会按 session 记一条证据（保留 10 分钟）；采集侧生成事件时若命中，就附上 `routing: { requestedModel, effectiveModel, baselineAmount, priceVersion }`。hub 端只信 `cost.amount` 与这条证据，不自己推算。
+
 ## 权限门联动（0.2.2）
 
 hublink 不做第二套拦截，只接 `dsh-perm-gate` 的两端：规则从 hub 策略的 `gate.rules` 写进 perm-gate 的 `rulesFile`，判定从它自己的 `events.jsonl` 按字节增量归集回 hub，在 hub 能查到"谁拦了什么"。
