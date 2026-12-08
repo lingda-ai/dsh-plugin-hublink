@@ -199,6 +199,11 @@ node scripts/mock-hub.mjs      # 起一个行为一致的 mock hub，打印一�
 
 e2e 用真 HTTP + 真文件跑完整链路：纳管 → 采集 → 投递 → 重投（全 duplicated）→ 策略 304 → 吊销 401 不丢数 → 重新纳管续投。
 
+## 装不上？进群
+
+- 微信搜一搜公众号 **「灵搭AI」**，关注后回复 **「群」** 拿入群方式（公众号码是静态码，不会过期）
+- 用法问题请开 [Discussions](https://github.com/lingda-ai/dsh-desktop/discussions)，答案能被搜到，不用在群里反复问
+
 ## 许可
 
 Apache-2.0。灵搭（LingDa）自有产品，署名与收款主体为灵搭。
