@@ -18,7 +18,7 @@
 
 ## 在 DSH Desktop 里长什么样
 
-![空港套件五个面板的位置](docs/assets/panel-map.png)
+![空港套件五个面板的位置](https://cdn.jsdelivr.net/gh/lingda-ai/dsh-plugin-hublink@main/docs/assets/panel-map.png)
 
 > 布局示意：链路本身不占面板，它把面板背后的用量、策略与权限判定送往 Hub；在空港驾驶舱里体现为数据来源。真实渲染随版本与窗口宽度调整。
 
