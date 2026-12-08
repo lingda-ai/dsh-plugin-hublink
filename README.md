@@ -16,6 +16,14 @@
 
 **采集中继**（空港套件 · 链路）：把本机 DeepSeek Harness 的用量、策略与权限门判定上报到 Hub，并把 Hub 规则下发到本地。零运行时依赖。
 
+## 在 DSH Desktop 里长什么样
+
+![空港套件五个面板的位置](docs/assets/panel-map.png)
+
+> 布局示意：链路本身不占面板，它把面板背后的用量、策略与权限判定送往 Hub；在空港驾驶舱里体现为数据来源。真实渲染随版本与窗口宽度调整。
+
+和它常一起装的是：[空港](https://github.com/lingda-ai/dsh-plugin-skyport) 与 [账本](https://github.com/lingda-ai/dsh-plugin-ledger)；单机面板侧可先用元包 [空港套件](https://github.com/lingda-ai/dsh-plugin-skyport-kit)。
+
 ## 它做什么
 
 三件事，且只有三件：
