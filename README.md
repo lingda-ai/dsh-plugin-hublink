@@ -1,10 +1,20 @@
-# @lingda-ai/dsh-plugin-hublink
+# 链路 HubLink · 空港套件
+
+> **空港套件 · Skyport Agent Ops**
+> 本包是套件里的「链路 HubLink」（审计归集）。套件给 Agent 工位一套治理组件：账本（成本）· 航油（预算）· 黑匣子（回放）· 塔台（值守）· 链路（审计归集）· 机库（回滚）· 空港（总览）；七件共用同一份价格表、同一套审计口径。
+> 一次装齐：`dsh plugin --profile web add @lingda-ai/dsh-plugin-skyport-kit`
+> **能力边界**：本身不产出看板，看板在 Hub 控制台；零运行时依赖。
+>
+> 同套件：[账本](https://github.com/lingda-ai/dsh-plugin-ledger) · [航油](https://github.com/lingda-ai/dsh-plugin-quota) · [黑匣子](https://github.com/lingda-ai/dsh-plugin-replay) · [塔台](https://github.com/lingda-ai/dsh-plugin-tower) · [链路](https://github.com/lingda-ai/dsh-plugin-hublink) · [机库](https://github.com/lingda-ai/dsh-plugin-vault) · [空港](https://github.com/lingda-ai/dsh-plugin-skyport)
+>
+> *Suite: cost, budget, replay, watch, audit relay, rollback and one overview pane — one price table, one audit trail. Works standalone on one machine; cross-machine aggregation and central policy require the Hub console (via `hublink`).*
+
 
 > **收录声明 / Listing statement**：本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库，并在该站展示插件信息。
 > This project authorizes DSH Plugin (https://dsh-plugin.org/) to list this repository and display its plugin information.
 > 分类 / Category：集成与连接（`integration`）
 
-**采集中继**（隶属灵港 LingPort）：把本机 DeepSeek Harness 的用量、策略与权限门判定上报到 Hub，并把 Hub 规则下发到本地。零运行时依赖。
+**采集中继**（空港套件 · 链路）：把本机 DeepSeek Harness 的用量、策略与权限门判定上报到 Hub，并把 Hub 规则下发到本地。零运行时依赖。
 
 ## 它做什么
 
