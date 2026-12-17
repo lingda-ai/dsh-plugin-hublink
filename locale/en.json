@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "HubLink",
+    "description": "Audit relay: ships local DSH usage, policy and permission-gate verdicts to Hub, and writes Hub-issued rules back to the local gate. Zero runtime dependencies."
+  }
+}

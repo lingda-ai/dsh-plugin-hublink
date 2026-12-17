@@ -1,6 +1,6 @@
 {
   "name": "@lingda-ai/dsh-plugin-hublink",
-  "version": "0.3.7",
+  "version": "0.3.8",
   "license": "Apache-2.0",
   "type": "module",
   "description": "DSH 插件：把本机用量上报到灵港（LingPort）hub，并在模型调用前执行 hub 下发的预算护栏（到线降级、超限硬拦）。outbox + 批量 + 幂等键，凭证只落 0600 文件，脱敏规则强制生效，拉策略走 ETag。零运行时依赖。",
@@ -38,6 +38,8 @@
     "./config": "./lib/config.js",
     "./outbox": "./lib/outbox.js",
     "./redact": "./lib/redact.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
     "./package.json": "./package.json"
   },
   "bin": {
@@ -47,6 +49,8 @@
     "lib",
     "bin",
     "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
     "README.md",
     "docs/*.md"
   ],

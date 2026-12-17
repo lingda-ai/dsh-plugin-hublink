@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "链路",
+    "description": "HubLink 审计归集：把本机 DSH 用量、策略与权限门判定上报到 Hub，并把 Hub 下发的规则写到本地。零运行时依赖。"
+  }
+}
