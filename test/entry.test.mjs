@@ -7,7 +7,7 @@ import { test } from "node:test"
 import * as entry from "../lib/index.js"
 
 test("入口导出 name / inject / apply（宿主按此加载）", () => {
-    assert.equal(entry.name, "@lingda-ai/dsh-plugin-hublink")
+    assert.equal(entry.name, "dsh-plugin-hublink")
     assert.ok(Array.isArray(entry.inject))
     assert.equal(typeof entry.apply, "function")
 })

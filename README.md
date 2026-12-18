@@ -13,6 +13,8 @@
 > **收录声明 / Listing statement**：本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库，并在该站展示插件信息。
 > This project authorizes DSH Plugin (https://dsh-plugin.org/) to list this repository and display its plugin information.
 > 分类 / Category：集成与连接（`integration`）
+>
+> 包名：`dsh-plugin-hublink`（2026-12-18 起改为无 scope 包名；旧包 `@lingda-ai/dsh-plugin-hublink` 已弃用，settings 里的旧配置键仍兼容）。
 
 **采集中继**（空港套件 · 链路）：把本机 DeepSeek Harness 的用量、策略与权限门判定上报到 Hub，并把 Hub 规则下发到本地。零运行时依赖。
 
@@ -47,7 +49,7 @@
 
 ```bash
 # 与空港套件其它插件同一方式
-dsh plugin --profile web add @lingda-ai/dsh-plugin-hublink
+dsh plugin --profile web add dsh-plugin-hublink
 ```
 
 插件入口导出 `apply(ctx)`；装好之后在 DSH 的插件中心就能看到它的面板，卸载不影响宿主里其它插件。
@@ -55,7 +57,7 @@ dsh plugin --profile web add @lingda-ai/dsh-plugin-hublink
 或离线安装（无网络环境）：
 
 ```bash
-pnpm add @lingda-ai/dsh-plugin-hublink --offline
+pnpm add dsh-plugin-hublink --offline
 ```
 
 ## 纳管（一次性）

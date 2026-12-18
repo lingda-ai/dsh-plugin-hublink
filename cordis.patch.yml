@@ -1,4 +1,4 @@
-# @lingda-ai/dsh-plugin-hublink —— 灵港采集端
+# dsh-plugin-hublink —— 灵港采集端
 #
 # 一个 insert 行即可挂载。插件会把用量写进本地 outbox 并批量投递到 hub；
 # 没有纳管（缺凭证）时只记录、不发送，不影响宿主启动。
@@ -12,4 +12,4 @@
 #   }
 - insert:
     - id: lingda-hublink
-      name: '@lingda-ai/dsh-plugin-hublink'
+      name: 'dsh-plugin-hublink'

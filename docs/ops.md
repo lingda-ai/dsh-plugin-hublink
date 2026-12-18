@@ -45,7 +45,7 @@ hublink flush    # 立刻推一次，确认链路通
 
 ## 5. 升级与回滚
 
-- 升级：`dsh plugin add @lingda-ai/dsh-plugin-hublink@<新版>`，重启后自动加载。
+- 升级：`dsh plugin add dsh-plugin-hublink@<新版>`，重启后自动加载。
 - 回滚：装回旧版本即可；outbox 格式带 `eventId`，跨版本兼容。
 - 跨大版本（0.x → 1.x）会改 outbox 结构时，README 会写明迁移命令。
 

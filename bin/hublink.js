@@ -41,7 +41,7 @@ function loadSettings(configPath) {
     const path = resolveSettingsPath(configPath)
     if (!existsSync(path)) return { path, config: {} }
     const raw = JSON.parse(readFileSync(path, "utf8"))
-    return { path, config: raw.hublink ?? raw["@lingda-ai/dsh-plugin-hublink"] ?? {} }
+    return { path, config: raw.hublink ?? raw["dsh-plugin-hublink"] ?? raw["@lingda-ai/dsh-plugin-hublink"] ?? {} }
 }
 
 function requireConfig(configPath, extra = {}) {

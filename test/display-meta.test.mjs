@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 /**
  * 宿主「已安装插件」列表的展示名取自包的 locale/<lang>.json 的 meta.title。
  * 缺这份文件、或没把它写进 exports / files，宿主就会退回显示包名
- * （@lingda-ai/dsh-plugin-hublink）。这里把约束钉死，防止发版又退回去。
+ * （dsh-plugin-hublink）。这里把约束钉死，防止发版又退回去。
  */
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
